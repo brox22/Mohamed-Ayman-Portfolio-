@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mohamed Ayman - Cloud & DevOps Engineer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a0f;--bg2:#111118;--bg3:#16161f;
+--surface:#1c1c28;--surface2:#22222f;
+--border:#2a2a3a;--border2:#3a3a50;
+--text:#f0f0f8;--text2:#a0a0b8;--text3:#606078;
+--accent:#7c6ff7;--accent2:#5b54d4;--accent3:#9d98f8;
+--teal:#2dd4bf;--coral:#f97316;--green:#22c55e;
+--font:'Inter',system-ui,sans-serif;
+--radius:12px;--radius2:8px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.7;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+#progress-bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--teal));z-index:1001;width:0%;transition:width .1s}
+
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px 20px;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none;z-index:2000;transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+#hire-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);z-index:1500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#hire-overlay.open{opacity:1;pointer-events:all}
+#hire-modal{background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:36px;width:min(420px,90vw);transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.34,1.2,.64,1);position:relative}
+#hire-overlay.open #hire-modal{transform:translateY(0) scale(1)}
+.hire-close{position:absolute;top:14px;right:16px;background:var(--surface);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:14px;transition:all .2s}
+.hire-close:hover{border-color:var(--border2);color:var(--text)}
+.hire-tag{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent3);margin-bottom:6px}
+.hire-head{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:-.3px}
+.hire-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.hire-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.hire-item:last-of-type{margin-bottom:0}
+.hi-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.hi-icon.li{background:rgba(10,102,194,.18);border:1px solid rgba(10,102,194,.25)}
+.hi-icon.ph{background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.2)}
+.hi-body{flex:1;min-width:0}
+.hi-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:500}
+.hi-value{font-size:13px;color:var(--text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:11px;color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent3)}
+.copy-btn.ok{border-color:var(--green);color:var(--green)}
+.hire-li-btn{display:block;width:100%;margin-top:18px;background:var(--accent);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;transition:all .25s}
+.hire-li-btn:hover{background:var(--accent2)}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:0 5%;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid transparent;transition:all .3s}
+nav.scrolled{background:rgba(10,10,15,.93);backdrop-filter:blur(20px);border-bottom-color:var(--border)}
+.nav-logo{font-size:17px;font-weight:600;color:var(--text);text-decoration:none;letter-spacing:-.3px;flex-shrink:0}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:2px;list-style:none}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:13px;font-weight:500;padding:6px 11px;border-radius:6px;transition:all .2s;border:1px solid transparent}
+.nav-links a:hover{color:var(--text);background:var(--surface)}
+.nav-links a.active{color:var(--accent3);background:rgba(124,111,247,.1);border-color:rgba(124,111,247,.18)}
+.nav-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.nav-cv{display:flex;align-items:center;gap:6px;background:transparent;color:var(--teal);border:1px solid rgba(45,212,191,.3);padding:7px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.nav-cv:hover{background:rgba(45,212,191,.08);border-color:var(--teal)}
+.nav-cv svg,.btn-cv svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nav-hire{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.nav-hire:hover{background:var(--accent2);transform:translateY(-1px)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;background:none;border:none}
+.hamburger span{width:20px;height:1.5px;background:var(--text2);border-radius:2px;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+.mob-menu{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(10,10,15,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 5%;z-index:998;flex-direction:column;gap:4px}
+.mob-menu.open{display:flex}
+.mob-menu a{color:var(--text2);text-decoration:none;font-size:15px;padding:10px 12px;border-radius:6px;transition:all .2s}
+.mob-menu a:hover{color:var(--text);background:var(--surface)}
+
+section{padding:100px 5%}
+.section-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent3);background:rgba(124,111,247,.12);border:1px solid rgba(124,111,247,.2);padding:4px 12px;border-radius:20px;margin-bottom:16px}
+h2.section-title{font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.5px;line-height:1.2;color:var(--text)}
+.section-sub{color:var(--text2);font-size:15px;margin-top:10px;max-width:520px}
+
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:80px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;overflow:hidden}
+.hero-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.14}
+.hero-blob:nth-child(1){width:500px;height:500px;background:var(--accent);top:-100px;right:-100px}
+.hero-blob:nth-child(2){width:400px;height:400px;background:var(--teal);bottom:-50px;left:-100px}
+.hero-content{position:relative;z-index:2;max-width:720px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--teal);margin-bottom:28px}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-size:clamp(40px,6vw,72px);font-weight:800;letter-spacing:-2px;line-height:1.05;color:var(--text)}
+h1 span{background:linear-gradient(135deg,var(--accent),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:17px;color:var(--text2);margin:20px 0 36px;max-width:540px;line-height:1.8}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:13px 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,111,247,.35)}
+.btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border2);padding:13px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .25s}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent3);transform:translateY(-2px)}
+.btn-cv{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--teal);border:1px solid rgba(45,212,191,.3);padding:13px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .25s;font-family:var(--font)}
+.btn-cv:hover{background:rgba(45,212,191,.08);border-color:var(--teal);transform:translateY(-2px)}
+.btn-cv svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hero-stats{display:flex;gap:40px;margin-top:56px;flex-wrap:wrap}
+.hero-stat strong{display:block;font-size:28px;font-weight:700;color:var(--text);letter-spacing:-1px}
+.hero-stat span{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px}
+.certs-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin-top:32px}
+.certs-scroll::-webkit-scrollbar{display:none}
+.cert-chip{flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:7px 13px;font-size:12px;font-weight:500;color:var(--text2);transition:all .2s;cursor:default}
+.cert-chip:hover{border-color:var(--accent);color:var(--accent3)}
+
+#about{background:var(--bg2)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;margin-top:50px}
+.about-text p{color:var(--text2);line-height:1.85;margin-bottom:16px}
+.about-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.about-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .2s}
+.about-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.about-card .icon{font-size:22px;margin-bottom:10px}
+.about-card h4{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.about-card p{font-size:12px;color:var(--text2);line-height:1.5}
+
+.exp-list{display:flex;flex-direction:column;gap:16px;margin-top:50px}
+.exp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:all .2s}
+.exp-card:hover{border-color:var(--border2)}
+.exp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.exp-role{font-size:16px;font-weight:600;color:var(--text)}
+.exp-company{font-size:13px;color:var(--accent3);margin-top:2px}
+.exp-meta{text-align:right;flex-shrink:0}
+.exp-date{font-size:12px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:3px 9px;display:inline-block}
+.exp-loc{font-size:11px;color:var(--text3);margin-top:4px}
+.exp-bullets{list-style:none;display:flex;flex-direction:column;gap:7px}
+.exp-bullets li{font-size:13px;color:var(--text2);padding-left:16px;position:relative;line-height:1.6}
+.exp-bullets li::before{content:'▸';position:absolute;left:0;color:var(--accent);font-size:11px;top:3px}
+
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:50px}
+.project-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:all .3s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,111,247,.06),transparent);opacity:0;transition:opacity .3s}
+.project-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.project-card:hover::before{opacity:1}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.repo-icon{width:38px;height:38px;border-radius:9px;background:rgba(124,111,247,.12);border:1px solid rgba(124,111,247,.15);display:flex;align-items:center;justify-content:center;font-size:16px}
+.fork-badge{font-size:10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--text3)}
+.project-card h3{font-size:15px;font-weight:600;color:var(--text);margin-bottom:7px;line-height:1.3}
+.project-card p{font-size:13px;color:var(--text2);line-height:1.6;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tag{font-size:11px;background:rgba(124,111,247,.1);border:1px solid rgba(124,111,247,.18);color:var(--accent3);padding:3px 9px;border-radius:4px;font-weight:500}
+.tag.teal{background:rgba(45,212,191,.08);border-color:rgba(45,212,191,.18);color:var(--teal)}
+.pc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px;border-top:1px solid var(--border)}
+.pc-meta{display:flex;gap:12px;font-size:11px;color:var(--text3)}
+.repo-link{font-size:12px;color:var(--text3);text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:color .2s;font-weight:500}
+.repo-link:hover{color:var(--accent3)}
+
+.proj-loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:60px 0;color:var(--text2);font-size:14px}
+.spinner{width:30px;height:30px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.proj-error{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);border-radius:var(--radius);padding:24px;text-align:center;color:var(--coral);font-size:14px;line-height:1.7}
+.proj-error a{color:var(--accent3);text-decoration:none}
+
+#contact{background:var(--bg3)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:50px}
+.contact-info h3{font-size:22px;font-weight:600;color:var(--text);margin-bottom:16px}
+.contact-info p{color:var(--text2);line-height:1.8;margin-bottom:28px}
+.contact-links{display:flex;flex-direction:column;gap:12px}
+.contact-link{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--text2);transition:all .2s}
+.contact-link:hover{border-color:var(--border2);color:var(--text)}
+.cl-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(124,111,247,.12);flex-shrink:0}
+.contact-form{display:flex;flex-direction:column;gap:16px}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.form-group input,.form-group textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:14px;color:var(--text);font-family:var(--font);transition:border-color .2s;resize:none}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:var(--accent)}
+.form-group textarea{height:120px}
+.submit-btn{background:var(--accent);color:#fff;border:none;padding:13px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s}
+.submit-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.form-success{display:none;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:14px;color:var(--green);font-size:14px;text-align:center}
+
+footer{background:var(--bg);border-top:1px solid var(--border);padding:28px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+footer p{font-size:13px;color:var(--text3)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-size:13px;color:var(--text3);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--text2)}
+
+@media(max-width:900px){.about-grid,.contact-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .nav-links{display:none}.hamburger{display:flex}
+  section{padding:70px 5%}
+  .exp-header{flex-direction:column}.exp-meta{text-align:left}
+}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="toast"><div class="t-dot"></div><span id="toast-msg">Done!</span></div>
+
+<div id="hire-overlay" onclick="closeHire(event)">
+  <div id="hire-modal">
+    <button class="hire-close" onclick="closeHire(null,true)">✕</button>
+    <div class="hire-tag">Get in Touch</div>
+    <div class="hire-head">Let's work together</div>
+    <div class="hire-sub">Reach out directly via LinkedIn or phone.</div>
+
+    <div class="hire-item">
+      <div class="hi-icon li">💼</div>
+      <div class="hi-body">
+        <div class="hi-label">LinkedIn</div>
+        <div class="hi-value">mohamed-ayman-33379b248</div>
+      </div>
+      <button class="copy-btn" onclick="copyVal('https://www.linkedin.com/in/mohamed-ayman-33379b248',this)">Copy</button>
+    </div>
+
+    <div class="hire-item">
+      <div class="hi-icon ph">📞</div>
+      <div class="hi-body">
+        <div class="hi-label">Phone</div>
+        <div class="hi-value">0560023794</div>
+      </div>
+      <button class="copy-btn" onclick="copyVal('0560023794',this)">Copy</button>
+    </div>
+
+    <div class="hire-item">
+      <div class="hi-icon ph" style="background:rgba(124,111,247,.12);border-color:rgba(124,111,247,.2)">✉️</div>
+      <div class="hi-body">
+        <div class="hi-label">Email</div>
+        <div class="hi-value">hamdaayman1@gmail.com</div>
+      </div>
+      <button class="copy-btn" onclick="copyVal('hamdaayman1@gmail.com',this)">Copy</button>
+    </div>
+
+    <a class="hire-li-btn" href="https://www.linkedin.com/in/mohamed-ayman-33379b248" target="_blank" rel="noopener">Open LinkedIn Profile →</a>
+  </div>
+</div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="#hero">M<span>.</span>Ayman</a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#about" data-s="about">About</a></li>
+    <li><a href="#experience" data-s="experience">Experience</a></li>
+    <li><a href="#projects" data-s="projects">Projects</a></li>
+    <li><a href="#contact" data-s="contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-cv" onclick="downloadCV()">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 15V3m0 12-4-4m4 4 4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+      CV
+    </button>
+    <button class="nav-hire" onclick="openHire()">Hire Me</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMob()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mob-menu" id="mob-menu">
+  <a href="#about" onclick="closeMob()">About</a>
+  <a href="#experience" onclick="closeMob()">Experience</a>
+  <a href="#projects" onclick="closeMob()">Projects</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+</div>
+
+<section id="hero">
+  <div class="hero-bg"><div class="hero-blob"></div><div class="hero-blob"></div></div>
+  <div class="hero-content">
+    <div class="hero-badge">Available for new opportunities</div>
+    <h1>Mohamed<br><span>Ayman</span></h1>
+    <p class="hero-desc">Cloud & DevOps Engineer specializing in scalable cloud architectures, infrastructure automation, and enterprise security on Azure & AWS.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goTo('projects')">View Projects</button>
+      <button class="btn-secondary" onclick="goTo('contact')">Contact Me</button>
+      <button class="btn-cv" onclick="downloadCV()">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 15V3m0 12-4-4m4 4 4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+        Download CV
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>8+</strong><span>Certifications</span></div>
+      <div class="hero-stat"><strong>3+</strong><span>Years Exp.</span></div>
+      <div class="hero-stat"><strong>15+</strong><span>Cloud Projects</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-tag">Projects</div>
+  <h2 class="section-title">What I've Built</h2>
+  <p class="section-sub">Live repositories from <a href="https://github.com/brox22" target="_blank" rel="noopener" style="color:var(--accent3);text-decoration:none">github.com/brox22</a></p>
+  <div id="proj-wrap">
+    <div class="proj-loading"><div class="spinner"></div><span>Fetching repositories...</span></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-tag">Contact</div>
+  <h2 class="section-title">Let's Build Together</h2>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>Open to opportunities</h3>
+      <p>Whether you need a cloud architect, DevOps engineer, or security expertise - reach out and let's talk about your project.</p>
+      <div class="contact-links">
+        <a class="contact-link" href="https://www.linkedin.com/in/mohamed-ayman-33379b248" target="_blank" rel="noopener">
+          <div class="cl-icon">💼</div><span>linkedin.com/in/mohamed-ayman-33379b248</span>
+        </a>
+        <a class="contact-link" href="https://github.com/brox22" target="_blank" rel="noopener">
+          <div class="cl-icon">🐙</div><span>github.com/brox22</span>
+        </a>
+        <a class="contact-link" href="mailto:hamdaayman1@gmail.com">
+          <div class="cl-icon">✉️</div><span>hamdaayman1@gmail.com</span>
+        </a>
+      </div>
+    </div>
+    <div>
+      <form class="contact-form" onsubmit="submitForm(event)">
+        <div class="form-group"><label>Name</label><input type="text" placeholder="Your full name" required/></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="you@company.com" required/></div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Tell me about your project..." required></textarea></div>
+        <button type="submit" class="submit-btn">Send Message →</button>
+        <div class="form-success" id="form-success">Message sent! I'll get back to you within 24 hours.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Mohamed Ayman · Cloud & DevOps Engineer</p>
+  <div class="footer-links">
+    <a href="#hero">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+const SECTIONS=['about','experience','projects','contact'];
+window.addEventListener('scroll',()=>{
+  const sy=window.scrollY;
+  const s=document.documentElement;
+  const max=Math.max(1,s.scrollHeight-s.clientHeight);
+  document.getElementById('progress-bar').style.width=(sy/max*100)+'%';
+  document.getElementById('navbar').classList.toggle('scrolled',sy>40);
+  let cur='';
+  SECTIONS.forEach(id=>{const el=document.getElementById(id);if(el&&sy>=el.offsetTop-130)cur=id;});
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.dataset.s===cur));
+});
+
+function goTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const id=a.getAttribute('href').slice(1);
+    const el=document.getElementById(id);
+    if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}
+  });
+});
+
+function toggleMob(){
+  document.getElementById('mob-menu').classList.toggle('open');
+  document.getElementById('hamburger').classList.toggle('open');
+}
+function closeMob(){
+  document.getElementById('mob-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+let _tt;
+function showToast(msg){
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function openHire(){document.getElementById('hire-overlay').classList.add('open');document.body.style.overflow='hidden';}
+function closeHire(e,force){
+  if(force||e?.target===document.getElementById('hire-overlay')){
+    document.getElementById('hire-overlay').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeHire(null,true);}
+});
+
+function copyVal(txt,btn){
+  const fallback=()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');}catch(_e){}
+    document.body.removeChild(ta);
+  };
+  const done=()=>{
+    const orig=btn.textContent;
+    btn.textContent='Copied!';btn.classList.add('ok');
+    showToast('Copied to clipboard!');
+    setTimeout(()=>{btn.textContent=orig;btn.classList.remove('ok');},2000);
+  };
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>{fallback();done();});}
+  else{fallback();done();}
+}
+
+function downloadTextCVFallback(){
+  const lines=[
+'MOHAMED AYMAN',
+'Cloud Engineer | DevOps Engineer',
+'0560023794  |  hamdaayman1@gmail.com  |  linkedin.com/in/mohamed-ayman-33379b248',
+'',
+'EDUCATION',
+'- Sadat Academy for Management Sciences (Computer Science, GPA 3.3/4)',
+'',
+'CERTIFICATIONS',
+'- AZ-104, AZ-400, AZ-500, AWS SAA-C03, CCNA, RHCSA, MCSA, CKA',
+'',
+'EXPERIENCE',
+'- Cloud & DevOps Engineer (StudioMisr Company)',
+'- Cloud Security Engineer (Startup, Remote)',
+'- Cloud Support Engineer Intern (CompuRoots)',
+'',
+'SKILLS',
+'- Azure, AWS, Terraform, Docker, Kubernetes, Azure DevOps, GitHub Actions',
+'- Linux, Windows Server, PowerShell, Bash, Networking, Cloud Security'
+  ];
+  const content='\ufeff'+lines.join('\r\n');
+  const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+
+  if(window.navigator.msSaveOrOpenBlob){
+    window.navigator.msSaveOrOpenBlob(blob,'Mohamed_Ayman_CV.txt');
+    showToast('CV downloaded!');
+    return;
+  }
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='Mohamed_Ayman_CV.txt';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+  showToast('Text CV downloaded (fallback).');
+}
+
+async function downloadCV(){
+  const cvPath='cv/Mohamed_Ayman_CV.pdf';
+  try{
+    const res=await fetch(cvPath,{method:'HEAD'});
+    if(!res.ok)throw new Error('missing file');
+    const a=document.createElement('a');
+    a.href=cvPath;
+    a.download='Mohamed_Ayman_CV.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('CV downloaded!');
+  }catch(_err){
+    downloadTextCVFallback();
+  }
+}
+
+const LANG_CLR={JavaScript:'#f1e05a',TypeScript:'#3178c6',Python:'#3572A5',Shell:'#89e051',YAML:'#cb171e',HCL:'#7b42bc',Dockerfile:'#384d54',PowerShell:'#012456',Bicep:'#9f7aea',HTML:'#e34c26',CSS:'#563d7c',Go:'#00add8',Java:'#b07219',Ruby:'#701516',Rust:'#dea584'};
+function ago(d){
+  const days=Math.floor((Date.now()-new Date(d))/86400000);
+  if(days<1)return'today';if(days===1)return'1d ago';
+  if(days<30)return days+'d ago';
+  if(days<365)return Math.floor(days/30)+'mo ago';
+  return Math.floor(days/365)+'y ago';
+}
+
+async function loadRepos(){
+  const wrap=document.getElementById('proj-wrap');
+  try{
+    const res=await fetch('https://api.github.com/users/brox22/repos?per_page=100&sort=updated',{headers:{'Accept':'application/vnd.github+json'}});
+    if(res.status===403){
+      const reset=res.headers.get('X-RateLimit-Reset');
+      const mins=reset?Math.ceil((reset*1000-Date.now())/60000):60;
+      throw new Error('GitHub rate limit reached. Try again in ~'+mins+' min.');
+    }
+    if(!res.ok)throw new Error('GitHub returned '+res.status);
+    const repos=await res.json();
+    if(!Array.isArray(repos)||!repos.length){
+      wrap.innerHTML='<div class="proj-error">No public repositories found for <strong>brox22</strong>.<br><a href="https://github.com/brox22" target="_blank" rel="noopener">View profile on GitHub →</a></div>';
+      return;
+    }
+
+    const sorted=repos.sort((a,b)=>(b.stargazers_count-a.stargazers_count)||(new Date(b.updated_at)-new Date(a.updated_at)));
+    const grid=document.createElement('div');
+    grid.className='projects-grid';
+    sorted.forEach(r=>{
+      const lc=LANG_CLR[r.language];
+      const langTag=r.language?`<span class="tag" style="background:${lc?lc+'1a':'rgba(124,111,247,.1)'};border-color:${lc||'rgba(124,111,247,.18)'};color:${lc||'var(--accent3)'}">${r.language}</span>`:'';
+      const topicTags=(r.topics||[]).slice(0,3).map(t=>`<span class="tag teal">${t}</span>`).join('');
+      const forkBadge=r.fork?'<span class="fork-badge">Fork</span>':'';
+      const name=r.name.replace(/-/g,' ').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+      const card=document.createElement('div');
+      card.className='project-card';
+      card.innerHTML=`
+        <div class="pc-top"><div class="repo-icon">📦</div>${forkBadge}</div>
+        <h3>${name}</h3>
+        <p>${r.description||'No description provided.'}</p>
+        <div class="tags">${langTag}${topicTags}</div>
+        <div class="pc-footer">
+          <div class="pc-meta"><span>⭐ ${r.stargazers_count}</span><span>🍴 ${r.forks_count}</span><span>🕐 ${ago(r.updated_at)}</span></div>
+          <a class="repo-link" href="${r.html_url}" target="_blank" rel="noopener">View Repo →</a>
+        </div>`;
+      grid.appendChild(card);
+    });
+    wrap.innerHTML='';
+    wrap.appendChild(grid);
+  }catch(err){
+    wrap.innerHTML=`<div class="proj-error">
+      ⚠️ Could not load repositories.<br>
+      <small style="opacity:.75;font-size:12px;display:block;margin-top:6px">${err.message}</small>
+      <a href="https://github.com/brox22" target="_blank" rel="noopener" style="margin-top:10px;display:inline-block">View on GitHub →</a>
+    </div>`;
+  }
+}
+
+function submitForm(e){
+  e.preventDefault();
+  document.getElementById('form-success').style.display='block';
+  e.target.reset();
+  showToast('Message sent!');
+  setTimeout(()=>document.getElementById('form-success').style.display='none',5000);
+}
+
+loadRepos();
+</script>
+</body>
+</html>
